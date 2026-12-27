@@ -57,6 +57,7 @@ public final class WaystoneGroups {
             false,
             -10);
 
+    @Deprecated
     public static final WaystoneGroup TEAM = new WaystoneGroupImpl(
             id("team"),
             Component.translatable("waystones.groups.teams"),
@@ -65,6 +66,24 @@ public final class WaystoneGroups {
             true,
             false,
             -5);
+
+    public static final WaystoneGroup PARTY = new WaystoneGroupImpl(
+            id("party"),
+            Component.translatable("waystones.groups.party"),
+            TEAM_ICON,
+            GroupColor.AQUA.rgb(),
+            true,
+            false,
+            -6);
+
+    public static final WaystoneGroup PARTY_AND_ALLIES = new WaystoneGroupImpl(
+            id("party_and_allies"),
+            Component.translatable("waystones.groups.party_and_allies"),
+            TEAM_ICON,
+            GroupColor.GREEN.rgb(),
+            true,
+            false,
+            -4);
 
     private WaystoneGroups() {
     }
@@ -163,8 +182,11 @@ public final class WaystoneGroups {
         if (waystone.getVisibility() == WaystoneVisibility.GLOBAL) {
             groups.add(GLOBAL);
         }
-        if (waystone.getVisibility() == WaystoneVisibility.TEAM) {
-            groups.add(TEAM);
+        if (waystone.getVisibility() == WaystoneVisibility.PARTY) {
+            groups.add(PARTY);
+        }
+        if (waystone.getVisibility() == WaystoneVisibility.PARTY_AND_ALLIES) {
+            groups.add(PARTY_AND_ALLIES);
         }
         groups.add(dimension(waystone.getDimension()));
         Balm.getEvents().fireEvent(new CollectDynamicWaystoneGroupsEvent(waystone, groups));

@@ -37,15 +37,12 @@ public class RemoveWaystoneMessage implements CustomPacketPayload {
 
     public static void handle(ServerPlayer player, RemoveWaystoneMessage message) {
         WaystoneProxy waystone = new WaystoneProxy(player.server, message.waystoneUid);
+        final var canManageGlobal = WaystonePermissionManager.mayManageGlobalWaystones(player);
         PlayerWaystoneManager.deactivateWaystone(player, waystone);
 
-
-        if (player.getAbilities().instabuild) {
-            if (WaystoneTypes.isSharestone(waystone.getWaystoneType())) {
-                // If this is a sharestone and the player is in creative mode, remove the sharestone from the database
-                WaystoneManagerImpl.get(player.server).removeWaystone(waystone);
-            } else if (waystone.getVisibility() == WaystoneVisibility.GLOBAL) {
-                // If the waystone is global and the player is in creative mode, remove the global-ness
+        if (waystone.getVisibility() == WaystoneVisibility.GLOBAL) {
+            // Only OP may downgrade or remove GLOBAL waystones; non-OPs only remove from personal activations
+            if (canManageGlobal) {
                 final var backingWaystone = waystone.getBackingWaystone();
                 if (backingWaystone instanceof MutableWaystone mutableWaystone) {
                     final var previousVisibility = backingWaystone.getVisibility();
@@ -62,8 +59,20 @@ public class RemoveWaystoneMessage implements CustomPacketPayload {
                         PlayerWaystoneManager.removeKnownWaystone(player.server, backingWaystone);
                         WaystoneSyncManager.sendWaystoneRemovalToAll(player.server, backingWaystone, true);
                     }
+                    WaystoneSyncManager.sendVisibleWaystonesToAll(player.server);
+                    return;
                 }
             }
+            WaystoneSyncManager.sendVisibleWaystones(player);
+            return;
+        }
+
+        if (player.getAbilities().instabuild && WaystoneTypes.isSharestone(waystone.getWaystoneType())) {
+            // If this is a sharestone and the player is in creative mode, remove the sharestone from the database
+            WaystoneManagerImpl.get(player.server).removeWaystone(waystone);
+            WaystoneSyncManager.sendVisibleWaystonesToAll(player.server);
+        } else {
+            WaystoneSyncManager.sendVisibleWaystones(player);
         }
     }
 

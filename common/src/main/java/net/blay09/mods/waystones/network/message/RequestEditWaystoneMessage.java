@@ -3,8 +3,11 @@ package net.blay09.mods.waystones.network.message;
 import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.waystones.Waystones;
 import net.blay09.mods.waystones.block.entity.WaystoneBlockEntityBase;
+import net.blay09.mods.waystones.compat.dungeon.DungeonClaimsIntegration;
 import net.blay09.mods.waystones.core.WaystoneProxy;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,6 +44,11 @@ public class RequestEditWaystoneMessage implements CustomPacketPayload {
 
         final var level = player.server.getLevel(waystone.getDimension());
         if (level == null || level != player.level() || player.distanceToSqr(waystone.getPos().getCenter()) > 64) {
+            return;
+        }
+
+        if (!DungeonClaimsIntegration.canInteractWithWaystone(player, level, waystone.getPos(), waystone)) {
+            player.displayClientMessage(Component.translatable("chat.waystones.claim_interact_denied").withStyle(ChatFormatting.RED), true);
             return;
         }
 

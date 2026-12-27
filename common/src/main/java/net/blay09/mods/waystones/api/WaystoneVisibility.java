@@ -13,6 +13,7 @@ import java.util.function.IntFunction;
 public enum WaystoneVisibility {
     ACTIVATION,
     GLOBAL,
+    @Deprecated
     TEAM,
     SHARD_ONLY,
     ORANGE_SHARESTONE,
@@ -29,7 +30,9 @@ public enum WaystoneVisibility {
     BROWN_SHARESTONE,
     GREEN_SHARESTONE,
     RED_SHARESTONE,
-    BLACK_SHARESTONE;
+    BLACK_SHARESTONE,
+    PARTY,
+    PARTY_AND_ALLIES;
 
     private static final IntFunction<WaystoneVisibility> BY_ID = ByIdMap.continuous(WaystoneVisibility::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     public static final StreamCodec<ByteBuf, WaystoneVisibility> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, WaystoneVisibility::ordinal);
@@ -58,13 +61,23 @@ public enum WaystoneVisibility {
         } else if (waystoneType.equals(WaystoneTypes.WARP_PLATE)) {
             return WaystoneVisibility.SHARD_ONLY;
         } else {
-            return WaystonesConfig.getActive().general.defaultVisibility.asWaystoneVisibility();
+            final var configured = WaystonesConfig.getActive().general.defaultVisibility.asWaystoneVisibility();
+            return configured.isLegacy() ? WaystoneVisibility.ACTIVATION : configured;
         }
+    }
+
+    public boolean isLegacy() {
+        return this == TEAM;
+    }
+
+    public boolean isPartyShared() {
+        return this == PARTY || this == PARTY_AND_ALLIES;
     }
 
     public boolean isSupportedForWaystoneType(ResourceLocation waystoneType) {
         return switch (this) {
-            case ACTIVATION, GLOBAL, TEAM -> WaystoneTypes.WAYSTONE.equals(waystoneType);
+            case ACTIVATION, GLOBAL, PARTY, PARTY_AND_ALLIES -> WaystoneTypes.WAYSTONE.equals(waystoneType);
+            case TEAM -> false;
             case SHARD_ONLY -> WaystoneTypes.WARP_PLATE.equals(waystoneType);
             case ORANGE_SHARESTONE,
                  MAGENTA_SHARESTONE,

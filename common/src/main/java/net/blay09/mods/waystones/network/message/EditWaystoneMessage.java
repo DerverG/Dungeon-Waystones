@@ -2,8 +2,11 @@ package net.blay09.mods.waystones.network.message;
 
 import net.blay09.mods.waystones.Waystones;
 import net.blay09.mods.waystones.api.WaystoneVisibility;
+import net.blay09.mods.waystones.compat.dungeon.DungeonClaimsIntegration;
+import net.blay09.mods.waystones.compat.dungeon.DungeonPartyIntegration;
 import net.blay09.mods.waystones.config.WaystonesConfig;
 import net.blay09.mods.waystones.core.*;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -53,15 +56,25 @@ public class EditWaystoneMessage implements CustomPacketPayload {
             return;
         }
 
-        var visibility = message.visibility;
-        final var visibilityOptions = WaystoneVisibilities.getVisibilityOptions(player, waystone);
-        if (!visibilityOptions.contains(message.visibility)) {
-            Waystones.logger.warn("{} tried to edit a waystone with an invalid visibility {}", player.getName().getString(), message.visibility);
-            visibility = visibilityOptions.getFirst();
+        if (!DungeonClaimsIntegration.canInteractWithWaystone(player, player.level(), waystone.getPos(), waystone)) {
+            player.displayClientMessage(Component.translatable("chat.waystones.claim_interact_denied").withStyle(ChatFormatting.RED), true);
+            return;
         }
 
-        if (!WaystonePermissionManager.isAllowedVisibility(visibility) && !WaystonePermissionManager.skipsPermissions(player)) {
-            Waystones.logger.warn("{} tried to edit a restricted waystone without permission", player.getName().getString());
+        final var visibility = message.visibility;
+        if (visibility.isLegacy()) {
+            Waystones.logger.warn("{} tried to save legacy visibility {} on waystone {}", player.getName().getString(), visibility, message.waystoneUid);
+            return;
+        }
+
+        if (visibility == WaystoneVisibility.GLOBAL && !WaystonePermissionManager.mayManageGlobalWaystones(player)) {
+            Waystones.logger.warn("{} tried to set GLOBAL visibility without OP permission", player.getName().getString());
+            return;
+        }
+
+        final var visibilityOptions = WaystoneVisibilities.getVisibilityOptions(player, waystone);
+        if (!visibilityOptions.contains(visibility) || !WaystonePermissionManager.isAllowedVisibility(player, visibility)) {
+            Waystones.logger.warn("{} tried to edit a waystone with an invalid or disallowed visibility {}", player.getName().getString(), visibility);
             return;
         }
 
@@ -79,6 +92,18 @@ public class EditWaystoneMessage implements CustomPacketPayload {
 
         WaystoneManagerImpl.get(player.server).setDirty();
         WaystoneSyncManager.sendWaystoneUpdateToAll(player.server, backingWaystone);
+        WaystoneSyncManager.sendVisibleWaystonesToAll(player.server);
+
+        if (previousVisibility != visibility
+                && visibility.isPartyShared()
+                && WaystonesConfig.getActive().dungeonIntegration.notifyPartyOnShare) {
+            DungeonPartyIntegration.getPartyId(player.getUUID()).ifPresent(partyId -> {
+                final var key = visibility == WaystoneVisibility.PARTY_AND_ALLIES
+                        ? "chat.waystones.party_shared_allies"
+                        : "chat.waystones.party_shared";
+                DungeonPartyIntegration.notifyParty(partyId, Component.translatable(key, player.getDisplayName(), backingWaystone.getEffectiveName()));
+            });
+        }
     }
 
     private static Component makeNameLegal(MinecraftServer server, String input) {

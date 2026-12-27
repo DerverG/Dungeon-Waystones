@@ -5,6 +5,8 @@ import net.blay09.mods.waystones.api.Waystone;
 import net.blay09.mods.waystones.api.WaystoneGroups;
 import net.blay09.mods.waystones.api.WaystoneTypes;
 import net.blay09.mods.waystones.api.event.CollectDefaultWaystoneGroupsEvent;
+import net.blay09.mods.waystones.client.ClientVisibleWaystonesCache;
+import net.blay09.mods.waystones.compat.dungeon.DungeonPartyIntegration;
 import net.blay09.mods.waystones.network.message.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -28,6 +30,7 @@ public class WaystoneSyncManager {
         for (ServerPlayer player : players) {
             sendWaystoneUpdate(player, waystone);
             sendActivatedWaystones(player);
+            sendVisibleWaystones(player);
         }
     }
 
@@ -39,7 +42,55 @@ public class WaystoneSyncManager {
         List<ServerPlayer> players = server.getPlayerList().getPlayers();
         for (ServerPlayer player : players) {
             sendWaystoneRemoval(player, waystone, wasDestroyed);
+            sendVisibleWaystones(player);
         }
+    }
+
+    public static void sendVisibleWaystonesToAll(@Nullable MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            sendVisibleWaystones(player);
+        }
+    }
+
+    public static void sendVisibleWaystones(ServerPlayer player) {
+        final var entries = new ArrayList<ClientVisibleWaystonesCache.VisibleWaystoneEntry>();
+        final var playerUid = player.getUUID();
+        for (final var waystone : PlayerWaystoneManager.getTargetsForPlayer(player)) {
+            if (!waystone.isValid()
+                    || waystone.isTransient()
+                    || !WaystoneTypes.WAYSTONE.equals(waystone.getWaystoneType())
+                    || waystone.getVisibility().isLegacy()) {
+                continue;
+            }
+            final var ownerUid = waystone.getOwnerUid();
+            final var ownerName = PlayerWaystoneManager.getOwnerUsername(waystone, player.server).orElse(null);
+            final var activated = PlayerWaystoneManager.isWaystoneActivated(player, waystone);
+            final boolean sameParty;
+            final boolean allyParty;
+            if (ownerUid != null && DungeonPartyIntegration.isAvailable()) {
+                sameParty = ownerUid.equals(playerUid) || DungeonPartyIntegration.isSameParty(ownerUid, playerUid);
+                allyParty = !sameParty && DungeonPartyIntegration.areAllies(ownerUid, playerUid);
+            } else {
+                sameParty = ownerUid != null && ownerUid.equals(playerUid);
+                allyParty = false;
+            }
+            entries.add(new ClientVisibleWaystonesCache.VisibleWaystoneEntry(
+                    waystone.getWaystoneUid(),
+                    waystone.getWaystoneType(),
+                    waystone.getEffectiveName(),
+                    waystone.getVisibility(),
+                    waystone.getDimension(),
+                    waystone.getPos(),
+                    ownerUid,
+                    ownerName,
+                    activated,
+                    sameParty,
+                    allyParty));
+        }
+        Balm.getNetworking().sendTo(player, new ClientboundVisibleWaystonesMessage(entries));
     }
 
     public static void sendSortingIndex(Player player) {
@@ -52,7 +103,8 @@ public class WaystoneSyncManager {
                 WaystoneGroups.FAVORITES,
                 WaystoneGroups.PLAYERS,
                 WaystoneGroups.GLOBAL,
-                WaystoneGroups.TEAM));
+                WaystoneGroups.PARTY,
+                WaystoneGroups.PARTY_AND_ALLIES));
         Balm.getEvents().fireEvent(new CollectDefaultWaystoneGroupsEvent(player, groups));
         PlayerWaystoneManager.ensureWaystoneGroups(player, groups);
     }

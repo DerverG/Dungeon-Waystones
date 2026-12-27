@@ -7,6 +7,7 @@ import net.blay09.mods.waystones.block.entity.ModBlockEntities;
 import net.blay09.mods.waystones.block.entity.WaystoneBlockEntity;
 import net.blay09.mods.waystones.block.entity.WaystoneBlockEntityBase;
 import net.blay09.mods.waystones.core.PlayerWaystoneManager;
+import net.blay09.mods.waystones.core.WaystonePermissionManager;
 import net.blay09.mods.waystones.core.WaystoneSyncManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -79,6 +80,17 @@ public class WaystoneBlock extends WaystoneBlockBase {
 
     @Override
     protected InteractionResult handleActivation(Level world, BlockPos pos, Player player, WaystoneBlockEntityBase blockEntity, Waystone waystone) {
+        if (!world.isClientSide && player instanceof ServerPlayer serverPlayer && waystone.getVisibility().isLegacy()) {
+            if (WaystonePermissionManager.mayEditWaystone(serverPlayer, waystone).isEmpty()) {
+                serverPlayer.sendSystemMessage(Component.translatable("chat.waystones.legacy_visibility_reconfigure_owner").withStyle(ChatFormatting.YELLOW));
+                blockEntity.getSettingsMenuProvider(serverPlayer).ifPresent(menuProvider -> Balm.getNetworking().openGui(serverPlayer, menuProvider));
+                return InteractionResult.SUCCESS;
+            } else {
+                serverPlayer.displayClientMessage(Component.translatable("chat.waystones.legacy_visibility_reconfigure_other").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.FAIL;
+            }
+        }
+
         boolean isActivated = PlayerWaystoneManager.isWaystoneActivated(player, waystone);
         if (isActivated) {
             if (player instanceof ServerPlayer serverPlayer) {
@@ -93,6 +105,9 @@ public class WaystoneBlock extends WaystoneBlockBase {
                 player.sendSystemMessage(chatComponent);
 
                 WaystoneSyncManager.sendActivatedWaystones(player);
+                if (player instanceof ServerPlayer serverPlayer) {
+                    WaystoneSyncManager.sendVisibleWaystones(serverPlayer);
+                }
 
                 world.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.2f, 1f);
             }

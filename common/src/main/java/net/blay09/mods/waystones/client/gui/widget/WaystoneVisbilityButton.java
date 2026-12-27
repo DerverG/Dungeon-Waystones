@@ -1,6 +1,9 @@
 package net.blay09.mods.waystones.client.gui.widget;
 
+import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.waystones.api.WaystoneVisibility;
+import net.blay09.mods.waystones.compat.Compat;
+import net.blay09.mods.waystones.compat.dungeon.DungeonPartyIntegration;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -52,7 +55,16 @@ public class WaystoneVisbilityButton extends Button {
 
     private void updateTooltip() {
         final var tooltip = Component.translatable("gui.waystones.waystone_settings.visibility." + visibility.name().toLowerCase(Locale.ROOT))
-                .withStyle(ChatFormatting.YELLOW);
+                .withStyle(visibility.isLegacy() ? ChatFormatting.RED : ChatFormatting.YELLOW);
+        if (visibility == WaystoneVisibility.GLOBAL && canEdit) {
+            tooltip.append("\n").append(Component.translatable("tooltip.waystones.visibility.global_op_warning").withStyle(ChatFormatting.GOLD));
+        }
+        if (visibility.isLegacy()) {
+            tooltip.append("\n").append(Component.translatable("tooltip.waystones.visibility.legacy_reconfigure").withStyle(ChatFormatting.RED));
+        }
+        if (visibility.isPartyShared() && !Balm.isModLoaded(Compat.DUNGEON_PARTY) && !DungeonPartyIntegration.isClientAvailable()) {
+            tooltip.append("\n").append(Component.translatable("tooltip.waystones.visibility.party_mod_missing").withStyle(ChatFormatting.GRAY));
+        }
         if (!canEdit) {
             tooltip.append("\n").append(Component.translatable("tooltip.waystones.edit_restricted").withStyle(ChatFormatting.RED));
         }
@@ -67,7 +79,7 @@ public class WaystoneVisbilityButton extends Button {
         return switch (visibility) {
             case ACTIVATION -> ACTIVATION_SPRITES;
             case GLOBAL -> GLOBAL_SPRITES;
-            case TEAM -> TEAM_SPRITES;
+            case TEAM, PARTY, PARTY_AND_ALLIES -> TEAM_SPRITES;
             case SHARD_ONLY -> SHARD_ONLY_SPRITES;
             case ORANGE_SHARESTONE, GRAY_SHARESTONE, LIGHT_GRAY_SHARESTONE, BLACK_SHARESTONE, RED_SHARESTONE, GREEN_SHARESTONE, BROWN_SHARESTONE,
                  BLUE_SHARESTONE, PURPLE_SHARESTONE, CYAN_SHARESTONE, PINK_SHARESTONE, LIME_SHARESTONE, YELLOW_SHARESTONE, LIGHT_BLUE_SHARESTONE,
@@ -77,9 +89,9 @@ public class WaystoneVisbilityButton extends Button {
 
     @Override
     public void onPress() {
-        if (canEdit) {
+        if (canEdit && !options.isEmpty()) {
             final var index = options.indexOf(visibility);
-            visibility = options.get((index + 1) % options.size());
+            visibility = index < 0 ? options.getFirst() : options.get((index + 1) % options.size());
             updateTooltip();
         }
     }

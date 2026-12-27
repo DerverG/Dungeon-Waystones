@@ -37,6 +37,12 @@ public class WaystonesConfigData implements BalmConfigData {
         FREQUENT
     }
 
+    public enum MapTeleportMode {
+        DISABLED,
+        INVENTORY_BUTTON_OR_ITEM,
+        ALWAYS
+    }
+
     public General general = new General();
     public Teleports teleports = new Teleports();
     public InventoryButton inventoryButton = new InventoryButton();
@@ -44,6 +50,7 @@ public class WaystonesConfigData implements BalmConfigData {
     public Client client = new Client();
     public Compatibility compatibility = new Compatibility();
     public BlueMap blueMap = new BlueMap();
+    public DungeonIntegration dungeonIntegration = new DungeonIntegration();
 
     public static class General {
 
@@ -196,6 +203,52 @@ public class WaystonesConfigData implements BalmConfigData {
     public static class Client {
         @Comment("If enabled, the text overlay on waystones will no longer always render at full brightness.")
         public boolean disableTextGlow = false;
+    }
+
+    public static class DungeonIntegration {
+        @Synced
+        @Comment("Minimum OP permission level required to create, edit, or manage GLOBAL (Everyone) waystones.")
+        public int globalWaystoneOpLevel = 2;
+
+        @Synced
+        @Comment("If enabled, PARTY and PARTY_AND_ALLIES visibility modes integrate with DungeonParty when installed.")
+        public boolean enableDungeonParty = true;
+
+        @Synced
+        @Comment("If enabled, placement, breaking, interaction, and teleportation respect DungeonClaims rules when installed.")
+        public boolean enableDungeonClaims = true;
+
+        @Synced
+        @Comment("If enabled, visible waystones are exposed as markers on DungeonMap when installed.")
+        public boolean enableDungeonMap = true;
+
+        @Synced
+        @Comment("If enabled, visible waystones are exposed as markers on DungeonMinimap when installed (without duplicating DungeonMap markers).")
+        public boolean enableDungeonMinimap = true;
+
+        @Synced
+        @Comment("If enabled, exposes Waystones Dungeon integration settings to DungeonConfig when installed.")
+        public boolean enableDungeonConfigBridge = true;
+
+        @Synced
+        @Comment("If enabled, notifies your DungeonParty chat when you share a waystone with PARTY or PARTY_AND_ALLIES.")
+        public boolean notifyPartyOnShare = true;
+
+        @Synced
+        @Comment("If enabled, non-OP players cannot claim chunks containing a GLOBAL (Everyone) waystone.")
+        public boolean protectGlobalWaystonesFromClaims = true;
+
+        @Synced
+        @Comment("If enabled, shows the DungeonClaims owner name and color in the waystone selection tooltip.")
+        public boolean showClaimInWaystoneList = true;
+
+        @Synced
+        @Comment("If enabled, waystone markers supplied to DungeonMap/DungeonMinimap are also shown as in-world icons.")
+        public boolean showWaystonesInWorldOnMap = false;
+
+        @Synced
+        @Comment("Controls right-click teleportation from DungeonMap waystone markers: DISABLED, INVENTORY_BUTTON_OR_ITEM, or ALWAYS.")
+        public MapTeleportMode mapTeleportMode = MapTeleportMode.INVENTORY_BUTTON_OR_ITEM;
     }
 
     public InventoryButtonMode getInventoryButtonMode() {

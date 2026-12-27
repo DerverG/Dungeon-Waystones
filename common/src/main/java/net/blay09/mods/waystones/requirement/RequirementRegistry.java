@@ -7,6 +7,7 @@ import net.blay09.mods.waystones.api.WaystoneTeleportContext;
 import net.blay09.mods.waystones.api.WaystoneTypes;
 import net.blay09.mods.waystones.api.WaystoneVisibility;
 import net.blay09.mods.waystones.api.requirement.*;
+import net.blay09.mods.waystones.compat.dungeon.DungeonPartyIntegration;
 import net.blay09.mods.waystones.config.WaystonesConfig;
 import net.blay09.mods.waystones.core.PlayerWaystoneManager;
 import net.blay09.mods.waystones.core.WaystoneTeleportManager;
@@ -335,6 +336,32 @@ public class RequirementRegistry {
         registerBoundConditionResolver("target_is_global",
                 NoParameter.class,
                 (context, parameters) -> context.getTargetWaystone().getVisibility() == WaystoneVisibility.GLOBAL);
+        registerBoundConditionResolver("target_is_party",
+                NoParameter.class,
+                (context, parameters) -> {
+                    final var target = context.getTargetWaystone();
+                    if (target.getVisibility() == WaystoneVisibility.PARTY) {
+                        return true;
+                    }
+                    if (target.getVisibility() == WaystoneVisibility.PARTY_AND_ALLIES && context.getEntity() instanceof Player player) {
+                        final var ownerUid = target.getOwnerUid();
+                        return ownerUid != null && (ownerUid.equals(player.getUUID()) || DungeonPartyIntegration.isSameParty(ownerUid, player.getUUID()));
+                    }
+                    return false;
+                });
+        registerBoundConditionResolver("target_is_party_ally",
+                NoParameter.class,
+                (context, parameters) -> {
+                    final var target = context.getTargetWaystone();
+                    if (target.getVisibility() == WaystoneVisibility.PARTY_AND_ALLIES && context.getEntity() instanceof Player player) {
+                        final var ownerUid = target.getOwnerUid();
+                        return ownerUid != null
+                                && !ownerUid.equals(player.getUUID())
+                                && !DungeonPartyIntegration.isSameParty(ownerUid, player.getUUID())
+                                && DungeonPartyIntegration.areAllies(ownerUid, player.getUUID());
+                    }
+                    return false;
+                });
         registerBoundConditionResolver("target_is_sharestone",
                 NoParameter.class,
                 (context, parameters) -> WaystoneTypes.isSharestone(context.getTargetWaystone().getWaystoneType()));

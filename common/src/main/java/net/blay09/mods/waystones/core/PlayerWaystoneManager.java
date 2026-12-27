@@ -46,9 +46,11 @@ public class PlayerWaystoneManager {
                 final var previousVisibility = waystone.getVisibility();
                 mutableWaystone.setOwnerUid(player.getUUID());
                 mutableWaystone.setOwnerUsername(player.getGameProfile().getName());
-                mutableWaystone.setVisibility(WaystoneVisibility.fromWaystoneType(waystone.getWaystoneType()));
+                if (previousVisibility != WaystoneVisibility.GLOBAL && !previousVisibility.isLegacy()) {
+                    mutableWaystone.setVisibility(WaystoneVisibility.fromWaystoneType(waystone.getWaystoneType()));
+                }
                 final var server = player.getServer();
-                if (server != null && (waystone.getVisibility() == WaystoneVisibility.GLOBAL || waystone.getVisibility() == WaystoneVisibility.TEAM)) {
+                if (server != null && (waystone.getVisibility() == WaystoneVisibility.GLOBAL || waystone.getVisibility().isPartyShared())) {
                     WaystoneIndexManager.visibilityChanged(server, waystone, previousVisibility);
                 }
             }
@@ -82,6 +84,9 @@ public class PlayerWaystoneManager {
         if (player.level() instanceof ServerLevel serverLevel
                 && waystone instanceof MutableWaystone mutableWaystone
                 && player.getUUID().equals(waystone.getOwnerUid())) {
+            if (waystone.getVisibility() == WaystoneVisibility.GLOBAL && !WaystonePermissionManager.mayManageGlobalWaystones(player)) {
+                return;
+            }
             mutableWaystone.setOwnerUid(null);
             mutableWaystone.setOwnerUsername(null);
             WaystoneIndexManager.visibilityChanged(serverLevel.getServer(), waystone, waystone.getVisibility());
