@@ -17,7 +17,11 @@ import java.util.Set;
 
 public class WaystonePermissionManager {
 
-    private static final Set<WaystoneVisibility> DEFAULT_VISIBILITIES = Set.of(WaystoneVisibility.SHARD_ONLY, WaystoneVisibility.ACTIVATION, WaystoneVisibility.TEAM,
+    private static final Set<WaystoneVisibility> DEFAULT_VISIBILITIES = Set.of(
+            WaystoneVisibility.SHARD_ONLY,
+            WaystoneVisibility.ACTIVATION,
+            WaystoneVisibility.PARTY,
+            WaystoneVisibility.PARTY_AND_ALLIES,
             WaystoneVisibility.ORANGE_SHARESTONE,
             WaystoneVisibility.MAGENTA_SHARESTONE,
             WaystoneVisibility.LIGHT_BLUE_SHARESTONE,
@@ -35,7 +39,11 @@ public class WaystonePermissionManager {
             WaystoneVisibility.BLACK_SHARESTONE);
 
     public static Optional<WaystoneEditError> mayEditWaystone(ServerPlayer player, Waystone waystone) {
-        if (skipsPermissions(player)) {
+        if (waystone.getVisibility() == WaystoneVisibility.GLOBAL) {
+            return mayManageGlobalWaystones(player) ? Optional.empty() : Optional.of(new WaystoneEditError.RequiresOp());
+        }
+
+        if (isOp(player) || skipsPermissions(player)) {
             return Optional.empty();
         }
 
@@ -48,27 +56,38 @@ public class WaystonePermissionManager {
             return Optional.of(new WaystoneEditError.NotOwner());
         }
 
-        if (waystone.getVisibility() == WaystoneVisibility.GLOBAL && !mayManageGlobalWaystones(player)) {
-            return Optional.of(new WaystoneEditError.RequiresCreative());
-        }
-
         return Optional.empty();
     }
 
     public static boolean isAllowedVisibility(WaystoneVisibility visibility) {
-        return DEFAULT_VISIBILITIES.contains(visibility) || visibility == WaystoneVisibility.GLOBAL && canEveryoneManageGlobalWaystones();
+        return !visibility.isLegacy() && DEFAULT_VISIBILITIES.contains(visibility);
+    }
+
+    public static boolean isAllowedVisibility(ServerPlayer player, WaystoneVisibility visibility) {
+        if (visibility.isLegacy()) {
+            return false;
+        }
+        if (visibility == WaystoneVisibility.GLOBAL) {
+            return mayManageGlobalWaystones(player);
+        }
+        return DEFAULT_VISIBILITIES.contains(visibility);
+    }
+
+    public static boolean isOp(Player player) {
+        final int requiredLevel = Math.max(1, WaystonesConfig.getActive().dungeonIntegration.globalWaystoneOpLevel);
+        return player.hasPermissions(requiredLevel);
+    }
+
+    public static boolean mayManageGlobalWaystones(Player player) {
+        return isOp(player);
     }
 
     public static boolean mayManageGlobalWaystones(ServerPlayer player) {
-        return canEveryoneManageGlobalWaystones() || skipsPermissions(player);
+        return isOp(player);
     }
 
-    @SuppressWarnings("deprecation")
     public static boolean canEveryoneManageGlobalWaystones() {
-        final var config = WaystonesConfig.getActive();
-        return config.general.allowEveryoneToManageGlobalWaystones
-                || config.general.defaultVisibility.asWaystoneVisibility() == WaystoneVisibility.GLOBAL
-                || config.general.allowedVisibilities.contains(WaystoneVisibility.GLOBAL);
+        return false;
     }
 
     public static boolean skipsPermissions(ServerPlayer player) {

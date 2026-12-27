@@ -32,4 +32,10 @@ public class WaystoneEditError {
         }
     }
 
+    public static class RequiresOp extends WaystoneEditError {
+        public RequiresOp() {
+            super("chat.waystones.only_op_can_edit");
+        }
+    }
+
 }

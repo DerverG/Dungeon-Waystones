@@ -56,10 +56,10 @@ public class ManageWaystonesScreen extends WaystoneSelectionScreenBase {
     public boolean canDeleteWaystone(Waystone waystone) {
         final var player = Objects.requireNonNull(Minecraft.getInstance().player);
         if (waystone.getVisibility() == WaystoneVisibility.GLOBAL
-                && !WaystonePermissionManager.canEveryoneManageGlobalWaystones()
-                && !player.getAbilities().instabuild) {
+                && !WaystonePermissionManager.mayManageGlobalWaystones(player)) {
             return false;
-        } else if (waystone.getVisibility() == WaystoneVisibility.TEAM && !PlayerWaystoneManager.isWaystoneActivated(player, waystone)) {
+        } else if ((waystone.getVisibility().isPartyShared() || waystone.getVisibility().isLegacy())
+                && !PlayerWaystoneManager.isWaystoneActivated(player, waystone)) {
             return false;
         }
 
@@ -81,7 +81,8 @@ public class ManageWaystonesScreen extends WaystoneSelectionScreenBase {
 
         return WaystoneTypes.isSharestone(waystone.getWaystoneType())
                 || waystone.getVisibility() == WaystoneVisibility.GLOBAL
-                || waystone.getVisibility() == WaystoneVisibility.TEAM;
+                || waystone.getVisibility().isPartyShared()
+                || waystone.getVisibility().isLegacy();
     }
 
     public boolean isWaystoneHidden(Waystone waystone) {

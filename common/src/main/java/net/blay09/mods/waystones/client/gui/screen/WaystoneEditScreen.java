@@ -79,7 +79,7 @@ public class WaystoneEditScreen extends WaystoneContainerScreen<WaystoneEditMenu
         y += 28;
 
         visibilityButton = new WaystoneVisbilityButton(leftPos, y, oldVisibility, menu.getVisibilityOptions(), menu.canEdit());
-        visibilityButton.active = menu.canEdit() && menu.getVisibilityOptions().size() > 1;
+        visibilityButton.active = menu.canEdit() && (menu.getVisibilityOptions().size() > 1 || oldVisibility.isLegacy());
         addRenderableWidget(visibilityButton);
         y += 24;
 
@@ -154,11 +154,12 @@ public class WaystoneEditScreen extends WaystoneContainerScreen<WaystoneEditMenu
             guiGraphics.drawCenteredString(font, error, 176 / 2, titleLabelY + 12, 0xFFFF5555);
         }
         if (visibilityButton != null) {
+            final var visibility = visibilityButton.getVisibility();
             guiGraphics.drawString(font,
-                    Component.translatable("gui.waystones.waystone_settings.visibility." + visibilityButton.getVisibility().name().toLowerCase(Locale.ROOT)),
+                    Component.translatable("gui.waystones.waystone_settings.visibility." + visibility.name().toLowerCase(Locale.ROOT)),
                     24,
                     visibilityButton.getY() - topPos + 6,
-                    0xFFFFFFFF,
+                    visibility.isLegacy() ? 0xFFFF5555 : 0xFFFFFFFF,
                     true);
         }
         if (modifierButton != null) {
@@ -186,11 +187,15 @@ public class WaystoneEditScreen extends WaystoneContainerScreen<WaystoneEditMenu
 
     private void saveWaystoneSettings() {
         if (menu.canEdit()) {
+            final var visibility = visibilityButton != null ? visibilityButton.getVisibility() : menu.getWaystone().getVisibility();
+            if (visibility.isLegacy()) {
+                return;
+            }
             Balm.getNetworking()
                     .sendToServer(new EditWaystoneMessage(
                             menu.getWaystone().getWaystoneUid(),
                             nameField != null ? nameField.getValue() : menu.getWaystone().getName().getString(),
-                            visibilityButton != null ? visibilityButton.getVisibility() : menu.getWaystone().getVisibility()));
+                            visibility));
         }
     }
 }

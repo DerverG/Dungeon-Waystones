@@ -1,5 +1,6 @@
 package net.blay09.mods.waystones.core;
 
+import net.blay09.mods.waystones.Waystones;
 import net.blay09.mods.waystones.api.*;
 import net.blay09.mods.waystones.api.WaystoneTypes;
 import net.blay09.mods.waystones.tag.ModBlockTags;
@@ -209,7 +210,13 @@ public class WaystoneImpl implements Waystone, MutableWaystone {
         waystone.setName(name);
         waystone.setTransient(isTransient);
         if (compound.contains("Visibility")) {
-            waystone.setVisibility(WaystoneVisibility.valueOf(compound.getString("Visibility")));
+            final var rawVisibility = compound.getString("Visibility");
+            try {
+                waystone.setVisibility(WaystoneVisibility.valueOf(rawVisibility));
+            } catch (IllegalArgumentException e) {
+                Waystones.logger.warn("Waystone {} has legacy/unknown visibility '{}'; marking as legacy TEAM for mandatory reconfiguration", waystoneUid, rawVisibility);
+                waystone.setVisibility(WaystoneVisibility.TEAM);
+            }
         } else {
             waystone.setVisibility(compound.getBoolean("IsGlobal") ? WaystoneVisibility.GLOBAL : WaystoneVisibility.ACTIVATION);
         }
