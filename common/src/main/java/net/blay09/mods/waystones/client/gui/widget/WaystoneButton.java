@@ -4,6 +4,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.blay09.mods.waystones.api.Waystone;
 import net.blay09.mods.waystones.api.requirement.WarpRequirement;
 import net.blay09.mods.waystones.client.requirement.RequirementClientRegistry;
+import net.blay09.mods.waystones.compat.dungeon.DungeonClaimsIntegration;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -58,13 +60,27 @@ public class WaystoneButton extends AbstractWaystoneButton {
     private <T extends WarpRequirement> void renderRequirements(T requirement, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         final var font = Minecraft.getInstance().font;
         final var player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
         final var renderer = RequirementClientRegistry.getRenderer((Class<T>) requirement.getClass());
-        if (player != null && renderer != null) {
+        boolean hoveringRequirement = false;
+        if (renderer != null) {
             renderer.renderWidget(player, requirement, guiGraphics, mouseX, mouseY, partialTicks, getX() + 2, getY() + 2);
+            hoveringRequirement = isHovered && mouseX < getX() + 2 + renderer.getWidth(player, requirement);
+        }
 
-            if (isHovered && mouseX < getX() + 2 + renderer.getWidth(player, requirement)) {
-                final List<Component> tooltip = new ArrayList<>();
+        if (isHovered) {
+            final List<Component> tooltip = new ArrayList<>();
+            if (hoveringRequirement) {
                 warpRequirement.appendHoverText(player, tooltip);
+            }
+            DungeonClaimsIntegration.getClientClaimAt(waystone.getDimension(), waystone.getPos())
+                    .ifPresent(claim -> tooltip.add(Component.translatable(
+                            "tooltip.waystones.claim_owner",
+                            Component.literal(claim.ownerName()).withColor(claim.color()))
+                            .withStyle(ChatFormatting.GRAY)));
+            if (!tooltip.isEmpty()) {
                 guiGraphics.renderTooltip(font, tooltip, Optional.empty(), mouseX, mouseY + font.lineHeight);
             }
         }

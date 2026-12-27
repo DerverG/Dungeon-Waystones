@@ -9,7 +9,7 @@ import net.blay09.mods.waystones.network.message.*;
 public class ModNetworking {
 
     public static void initialize(BalmNetworking networking) {
-        networking.defineNetworkVersion(Waystones.MOD_ID, "5");
+        networking.defineNetworkVersion(Waystones.MOD_ID, "6");
 
         networking.registerServerboundPacket(InventoryButtonMessage.TYPE, InventoryButtonMessage.class, InventoryButtonMessage::encode, InventoryButtonMessage::decode, InventoryButtonMessage::handle);
         networking.registerServerboundPacket(EditWaystoneMessage.TYPE, EditWaystoneMessage.class, EditWaystoneMessage::encode, EditWaystoneMessage::decode, EditWaystoneMessage::handle);
@@ -23,6 +23,7 @@ public class ModNetworking {
         networking.registerServerboundPacket(ServerboundRemoveWaystoneGroupPacket.TYPE, ServerboundRemoveWaystoneGroupPacket.class, ServerboundRemoveWaystoneGroupPacket::encode, ServerboundRemoveWaystoneGroupPacket::decode, ServerboundRemoveWaystoneGroupPacket::handle);
         networking.registerServerboundPacket(RequestEditWaystoneMessage.TYPE, RequestEditWaystoneMessage.class, RequestEditWaystoneMessage::encode, RequestEditWaystoneMessage::decode, RequestEditWaystoneMessage::handle);
         networking.registerServerboundPacket(RequestManageWaystoneModifiersMessage.TYPE, RequestManageWaystoneModifiersMessage.class, RequestManageWaystoneModifiersMessage::encode, RequestManageWaystoneModifiersMessage::decode, RequestManageWaystoneModifiersMessage::handle);
+        networking.registerServerboundPacket(ServerboundMapTeleportWaystoneMessage.TYPE, ServerboundMapTeleportWaystoneMessage.class, ServerboundMapTeleportWaystoneMessage::encode, ServerboundMapTeleportWaystoneMessage::decode, ServerboundMapTeleportWaystoneMessage::handle);
 
         networking.registerClientboundPacket(UpdateWaystoneMessage.TYPE, UpdateWaystoneMessage.class, UpdateWaystoneMessage::encode, UpdateWaystoneMessage::decode, UpdateWaystoneMessage::handle);
         networking.registerClientboundPacket(ClientboundSetPreferencesPacket.TYPE, ClientboundSetPreferencesPacket.class, ClientboundSetPreferencesPacket::encode, ClientboundSetPreferencesPacket::decode, ClientboundSetPreferencesPacket::handle);
@@ -35,6 +36,7 @@ public class ModNetworking {
         networking.registerClientboundPacket(WarpPlateEjectEffectMessage.TYPE, WarpPlateEjectEffectMessage.class, WarpPlateEjectEffectMessage::encode, WarpPlateEjectEffectMessage::decode, WarpPlateEjectEffectMessage::handle);
         networking.registerClientboundPacket(ClientboundEpitaphActivationPacket.TYPE, ClientboundEpitaphActivationPacket.class, ClientboundEpitaphActivationPacket::encode, ClientboundEpitaphActivationPacket::decode, ClientboundEpitaphActivationPacket::handle);
         networking.registerClientboundPacket(ClientboundEntityPositionSyncMessage.TYPE, ClientboundEntityPositionSyncMessage.class, ClientboundEntityPositionSyncMessage::encode, ClientboundEntityPositionSyncMessage::decode, ClientboundEntityPositionSyncMessage::handle);
+        networking.registerClientboundPacket(ClientboundVisibleWaystonesMessage.TYPE, ClientboundVisibleWaystonesMessage.class, ClientboundVisibleWaystonesMessage::encode, ClientboundVisibleWaystonesMessage::decode, ClientboundVisibleWaystonesMessage::handle);
 
         SyncConfigMessage.register(SyncWaystonesConfigMessage.TYPE, SyncWaystonesConfigMessage.class, SyncWaystonesConfigMessage::new, WaystonesConfigData.class, WaystonesConfigData::new);
     }

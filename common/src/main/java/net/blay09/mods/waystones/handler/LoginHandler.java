@@ -19,6 +19,7 @@ public class LoginHandler {
         WaystoneSyncManager.ensureDynamicGroups(player);
         WaystoneSyncManager.sendWaystoneGroups(player);
         WaystoneSyncManager.sendActivatedWaystones(player);
+        WaystoneSyncManager.sendVisibleWaystones(player);
         WaystoneSyncManager.sendWaystonesOfType(WaystoneTypes.WARP_PLATE, player);
         for (ResourceLocation dyedSharestone : WaystoneTypes.SHARESTONES) {
             WaystoneSyncManager.sendWaystonesOfType(dyedSharestone, player);
