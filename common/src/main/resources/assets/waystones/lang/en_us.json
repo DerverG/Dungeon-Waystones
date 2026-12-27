@@ -261,7 +261,6 @@
   "tooltip.waystones.visibility.legacy_reconfigure": "Legacy mode detected. Choose Activation, Party, or Party & Allies to continue.",
   "tooltip.waystones.visibility.party_mod_missing": "DungeonParty is not loaded; party sharing is currently inactive.",
   "tooltip.waystones.claim_owner": "Claimed by: %s",
-  "tooltip.waystones.right_click_open_map": "Right-click to view on Dungeon Map",
   "tooltip.waystones.blank_scroll": "Use this scroll on a waystone to bind it.",
   "stat.waystones.waystone_activated": "Waystones Activated",
   "waystones.untitled_waystone": "Untitled Waystone",

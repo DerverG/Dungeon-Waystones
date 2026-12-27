@@ -105,7 +105,6 @@
   "tooltip.waystones.visibility.legacy_reconfigure": "Modo heredado detectado. Elige Activación, Party o Party y Aliados para continuar.",
   "tooltip.waystones.visibility.party_mod_missing": "DungeonParty no está cargado; el compartido por party está inactivo.",
   "tooltip.waystones.claim_owner": "Reclamado por: %s",
-  "tooltip.waystones.right_click_open_map": "Clic derecho para ver en Dungeon Map",
   "stat.waystones.waystone_activated": "Waystone activado",
   "waystones:warp_plate": "Warp Plate",
   "waystones.configuration.title": "Waystones",

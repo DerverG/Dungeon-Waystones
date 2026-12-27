@@ -16,8 +16,6 @@ import net.blay09.mods.waystones.network.message.ServerboundMapTeleportWaystoneM
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -101,12 +99,6 @@ public class FabricDungeonMapClientAdapter implements DungeonMapClientBridge {
             }
             syncWaypoints();
         });
-    }
-
-    @Override
-    public boolean openMap(ResourceKey<Level> dimension, double x, double z) {
-        DungeonMapClientApi.openMap(dimension, x, z);
-        return true;
     }
 
     private void syncWaypoints() {

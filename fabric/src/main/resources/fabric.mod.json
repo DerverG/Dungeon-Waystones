@@ -8,6 +8,9 @@
   "authors": [
     "BlayTheNinth"
   ],
+  "contributors": [
+    "Derver"
+  ],
   "contact": {
     "homepage": "${homepage}",
     "sources": "${sources}",
