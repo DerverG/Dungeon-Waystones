@@ -222,4 +222,22 @@ public class WaystoneTeleportError {
             return reason;
         }
     }
+
+    public static class ClaimOriginDenied extends WaystoneTeleportError {
+        public ClaimOriginDenied() {
+            super(Component.translatable("chat.waystones.claim_teleport_origin_denied"));
+        }
+    }
+
+    public static class ClaimDestinationDenied extends WaystoneTeleportError {
+        public ClaimDestinationDenied() {
+            super(Component.translatable("chat.waystones.claim_teleport_destination_denied"));
+        }
+    }
+
+    public static class LegacyWaystoneRequiresReconfiguration extends WaystoneTeleportError {
+        public LegacyWaystoneRequiresReconfiguration() {
+            super(Component.translatable("chat.waystones.legacy_visibility_reconfigure_other"));
+        }
+    }
 }

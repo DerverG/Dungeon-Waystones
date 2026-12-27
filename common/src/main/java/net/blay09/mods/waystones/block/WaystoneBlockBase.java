@@ -5,6 +5,7 @@ import net.blay09.mods.waystones.api.MutableWaystone;
 import net.blay09.mods.waystones.api.Waystone;
 import net.blay09.mods.waystones.api.WaystoneOrigin;
 import net.blay09.mods.waystones.block.entity.WaystoneBlockEntityBase;
+import net.blay09.mods.waystones.compat.dungeon.DungeonClaimsIntegration;
 import net.blay09.mods.waystones.component.ModComponents;
 import net.blay09.mods.waystones.core.*;
 import net.blay09.mods.waystones.item.ModItems;
@@ -163,6 +164,12 @@ public abstract class WaystoneBlockBase extends BaseEntityBlock implements Simpl
         FluidState fluidState = world.getFluidState(pos);
         if (pos.getY() < world.getHeight() - 1) {
             if (world.getBlockState(pos.above()).canBeReplaced(context)) {
+                if (!world.isClientSide && context.getPlayer() instanceof ServerPlayer serverPlayer) {
+                    if (!DungeonClaimsIntegration.canPlaceWaystone(serverPlayer, world, pos, isDoubleBlock(this.defaultBlockState()))) {
+                        serverPlayer.displayClientMessage(Component.translatable("chat.waystones.claim_place_denied").withStyle(ChatFormatting.RED), true);
+                        return null;
+                    }
+                }
                 return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite())
                         .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER)
                         .setValue(ORIGIN, WaystoneOrigin.PLAYER);
@@ -229,6 +236,7 @@ public abstract class WaystoneBlockBase extends BaseEntityBlock implements Simpl
                         mutableWaystone.setTransient(true);
                         WaystoneManagerImpl.get(world.getServer()).updateWaystone(waystone);
                     }
+                    WaystoneSyncManager.sendVisibleWaystonesToAll(world.getServer());
                 }
             }
         }
@@ -269,6 +277,12 @@ public abstract class WaystoneBlockBase extends BaseEntityBlock implements Simpl
         }
 
         Waystone waystone = waystoneBlockEntity.getWaystone();
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+            if (!DungeonClaimsIntegration.canInteractWithWaystone(serverPlayer, level, pos, waystone)) {
+                serverPlayer.displayClientMessage(Component.translatable("chat.waystones.claim_interact_denied").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.FAIL;
+            }
+        }
         InteractionResult result = handleEditActions(level, player, waystoneBlockEntity, waystone);
         if (result != null) {
             return result;
@@ -324,6 +338,7 @@ public abstract class WaystoneBlockBase extends BaseEntityBlock implements Simpl
 
                 if (!world.isClientSide) {
                     WaystoneSyncManager.sendActivatedWaystones(((Player) placer));
+                    WaystoneSyncManager.sendVisibleWaystonesToAll(world.getServer());
                 }
             }
 

@@ -1,22 +1,20 @@
 package net.blay09.mods.waystones.core;
 
-import com.google.common.collect.MultimapBuilder;
-import com.google.common.collect.SetMultimap;
 import net.blay09.mods.waystones.api.Waystone;
 import net.blay09.mods.waystones.api.WaystoneVisibility;
+import net.blay09.mods.waystones.compat.dungeon.DungeonPartyIntegration;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.scores.PlayerTeam;
 
 import java.util.*;
 
 public class WaystoneIndexManager {
 
-    private static final SetMultimap<String, UUID> waystonesByTeamName = MultimapBuilder.hashKeys().linkedHashSetValues().build();
+    private static final Set<UUID> partySharedWaystones = new LinkedHashSet<>();
     private static final Set<UUID> globalWaystones = new LinkedHashSet<>();
 
     public static void rebuildIndex(MinecraftServer server) {
-        waystonesByTeamName.clear();
+        partySharedWaystones.clear();
         globalWaystones.clear();
         for (final var waystone : WaystoneManagerImpl.get(server).getWaystones().toList()) {
             add(server, waystone);
@@ -24,7 +22,9 @@ public class WaystoneIndexManager {
     }
 
     public static void visibilityChanged(MinecraftServer server, Waystone waystone, WaystoneVisibility previousVisibility) {
-        if (previousVisibility == WaystoneVisibility.TEAM || previousVisibility == WaystoneVisibility.GLOBAL) {
+        if (previousVisibility == WaystoneVisibility.GLOBAL
+                || previousVisibility.isPartyShared()
+                || previousVisibility.isLegacy()) {
             remove(waystone);
         }
         add(server, waystone);
@@ -34,21 +34,16 @@ public class WaystoneIndexManager {
         remove(waystone);
     }
 
+    /**
+     * Kept as a no-op for mixin binary compatibility; vanilla scoreboard teams no longer control party sharing.
+     */
     public static void playerTeamChanged(MinecraftServer server, String playerName) {
-        for (final var waystone : WaystoneManagerImpl.get(server).getWaystones().toList()) {
-            if (PlayerWaystoneManager.getOwnerUsername(waystone, server).filter(playerName::equals).isPresent()) {
-                remove(waystone);
-                if (waystone.getVisibility() == WaystoneVisibility.TEAM) {
-                    add(server, waystone);
-                }
-            }
-        }
     }
 
     public static Collection<Waystone> getTargets(ServerPlayer player) {
         final var result = new ArrayList<Waystone>();
         result.addAll(getGlobalTargets(player));
-        result.addAll(getTeamTargets(player));
+        result.addAll(getPartyTargets(player));
         return result;
     }
 
@@ -67,22 +62,27 @@ public class WaystoneIndexManager {
         return result;
     }
 
-    private static Collection<Waystone> getTeamTargets(ServerPlayer player) {
-        final var team = player.getTeam();
-        if (team == null) {
+    private static Collection<Waystone> getPartyTargets(ServerPlayer player) {
+        if (partySharedWaystones.isEmpty() || !DungeonPartyIntegration.isAvailable()) {
             return List.of();
         }
 
-        final var waystoneIds = waystonesByTeamName.get(team.getName());
-        if (waystoneIds.isEmpty()) {
-            return List.of();
-        }
-
+        final var playerUid = player.getUUID();
         final var store = WaystoneManagerImpl.get(player.level().getServer());
         final var result = new ArrayList<Waystone>();
-        for (final var waystoneId : waystoneIds) {
+        for (final var waystoneId : partySharedWaystones) {
             store.getWaystoneById(waystoneId)
-                    .filter(waystone -> !waystone.isTransient() && waystone.getVisibility() == WaystoneVisibility.TEAM)
+                    .filter(waystone -> !waystone.isTransient() && waystone.getVisibility().isPartyShared() && waystone.getOwnerUid() != null)
+                    .filter(waystone -> {
+                        final var ownerUid = waystone.getOwnerUid();
+                        if (ownerUid.equals(playerUid)) {
+                            return true;
+                        }
+                        if (waystone.getVisibility() == WaystoneVisibility.PARTY) {
+                            return DungeonPartyIntegration.isSameParty(ownerUid, playerUid);
+                        }
+                        return DungeonPartyIntegration.areAllies(ownerUid, playerUid);
+                    })
                     .ifPresent(result::add);
         }
         return result;
@@ -90,26 +90,27 @@ public class WaystoneIndexManager {
 
     private static void add(MinecraftServer server, Waystone waystone) {
         // Prevent unnamed waystones from showing up on indexes
-        // TODO consider lazy-initialization on activation, since there isn't any benefit to having undiscovered waystones in the db
         if (waystone.wasGenerated() && !waystone.hasName()) {
             return;
         }
+        if (waystone.isTransient()) {
+            return;
+        }
 
-        if (waystone.getVisibility() == WaystoneVisibility.GLOBAL) {
+        final var visibility = waystone.getVisibility();
+        if (visibility == WaystoneVisibility.GLOBAL) {
             globalWaystones.add(waystone.getWaystoneUid());
             return;
         }
 
-        if (waystone.getVisibility() == WaystoneVisibility.TEAM) {
-            PlayerWaystoneManager.getOwnerUsername(waystone, server)
-                    .map(ownerUsername -> server.getScoreboard().getPlayersTeam(ownerUsername))
-                    .map(PlayerTeam::getName)
-                    .ifPresent(teamName -> waystonesByTeamName.put(teamName, waystone.getWaystoneUid()));
+        if (visibility.isPartyShared() && waystone.getOwnerUid() != null) {
+            partySharedWaystones.add(waystone.getWaystoneUid());
         }
+        // Legacy TEAM waystones are intentionally never indexed
     }
 
     private static void remove(Waystone waystone) {
         globalWaystones.remove(waystone.getWaystoneUid());
-        waystonesByTeamName.values().remove(waystone.getWaystoneUid());
+        partySharedWaystones.remove(waystone.getWaystoneUid());
     }
 }

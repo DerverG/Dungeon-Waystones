@@ -6,6 +6,8 @@ import net.blay09.mods.balm.api.Balm;
 import net.blay09.mods.waystones.api.TeleportFlags;
 import net.blay09.mods.waystones.api.WaystoneTypes;
 import net.blay09.mods.waystones.block.entity.PortstoneBlockEntity;
+import net.blay09.mods.waystones.compat.dungeon.DungeonClaimsIntegration;
+import net.blay09.mods.waystones.core.InvalidWaystone;
 import net.blay09.mods.waystones.menu.ModMenus;
 import net.blay09.mods.waystones.menu.WaystoneSelectionListBuilder;
 import net.minecraft.ChatFormatting;
@@ -133,6 +135,10 @@ public class PortstoneBlock extends WaystoneBlockBase {
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult blockHitResult) {
         if (player instanceof ServerPlayer serverPlayer) {
+            if (!DungeonClaimsIntegration.canInteractWithWaystone(serverPlayer, world, pos, InvalidWaystone.INSTANCE)) {
+                serverPlayer.displayClientMessage(Component.translatable("chat.waystones.claim_interact_denied").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.FAIL;
+            }
             final var targetWaystoneType = getTargetWaystoneType();
             Balm.getNetworking().openGui(serverPlayer, new WaystoneSelectionListBuilder(serverPlayer)
                     .withTargetsForWaystoneType(targetWaystoneType)

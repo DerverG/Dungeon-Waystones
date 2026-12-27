@@ -11,6 +11,7 @@ import net.blay09.mods.waystones.api.event.WaystoneTeleportEvent;
 import net.blay09.mods.waystones.block.WaystoneBlock;
 import net.blay09.mods.waystones.block.entity.WarpPlateBlockEntity;
 import net.blay09.mods.waystones.block.entity.WaystoneBlockEntityBase;
+import net.blay09.mods.waystones.compat.dungeon.DungeonClaimsIntegration;
 import net.blay09.mods.waystones.config.WaystonesConfig;
 import net.blay09.mods.waystones.config.WaystonesConfigData;
 import net.blay09.mods.waystones.mixin.ServerChunkCacheInvoker;
@@ -138,6 +139,11 @@ public class WaystoneTeleportManager {
         if (!targetWaystone.isValidInLevel(targetLevel)) {
             Waystones.logger.debug("Discarding pending waystone teleport because target waystone {} is missing in {}.", targetWaystone.getWaystoneUid(), targetLevel.dimension());
             return Either.right(new WaystoneTeleportError.MissingWaystone(targetWaystone));
+        }
+
+        final var claimOrLegacyError = validateDungeonAccess(context, targetLevel);
+        if (claimOrLegacyError != null) {
+            return Either.right(claimOrLegacyError);
         }
 
         return success();
@@ -490,7 +496,31 @@ public class WaystoneTeleportManager {
             }
         }
 
+        final var targetWaystone = context.getTargetWaystone();
+        final var server = entity.getServer();
+        final var targetLevel = server != null ? server.getLevel(targetWaystone.getDimension()) : null;
+        final var claimOrLegacyError = validateDungeonAccess(context, targetLevel);
+        if (claimOrLegacyError != null) {
+            return Either.right(claimOrLegacyError);
+        }
+
         return validateRequirements(context);
+    }
+
+    private static WaystoneTeleportError validateDungeonAccess(WaystoneTeleportContext context, ServerLevel targetLevel) {
+        final var targetWaystone = context.getTargetWaystone();
+        if (targetWaystone.getVisibility().isLegacy()) {
+            return new WaystoneTeleportError.LegacyWaystoneRequiresReconfiguration();
+        }
+        if (context.getEntity() instanceof ServerPlayer serverPlayer) {
+            if (!DungeonClaimsIntegration.canTeleportFrom(serverPlayer, context)) {
+                return new WaystoneTeleportError.ClaimOriginDenied();
+            }
+            if (targetLevel != null && !DungeonClaimsIntegration.canTeleportTo(serverPlayer, targetLevel, targetWaystone)) {
+                return new WaystoneTeleportError.ClaimDestinationDenied();
+            }
+        }
+        return null;
     }
 
     private static Either<Void, WaystoneTeleportError> validateRequirements(WaystoneTeleportContext context) {
