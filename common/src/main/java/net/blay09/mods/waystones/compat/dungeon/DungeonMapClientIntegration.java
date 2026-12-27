@@ -1,6 +1,9 @@
 package net.blay09.mods.waystones.compat.dungeon;
 
 import net.blay09.mods.waystones.Waystones;
+import net.blay09.mods.waystones.config.WaystonesConfig;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -21,6 +24,23 @@ public final class DungeonMapClientIntegration {
     public static void registerMinimapBridge(@Nullable DungeonMapClientBridge bridge) {
         minimapBridge = bridge;
         loggedBridgeError.set(false);
+    }
+
+    public static boolean canOpenMap() {
+        return mapBridge != null && WaystonesConfig.getActive().dungeonIntegration.enableDungeonMap;
+    }
+
+    public static boolean openMap(ResourceKey<Level> dimension, double x, double z) {
+        final var map = mapBridge;
+        if (map == null || !WaystonesConfig.getActive().dungeonIntegration.enableDungeonMap) {
+            return false;
+        }
+        try {
+            return map.openMap(dimension, x, z);
+        } catch (Throwable t) {
+            logOnce("Failed opening DungeonMap at location", t);
+            return false;
+        }
     }
 
     public static void onVisibleWaystonesUpdated() {

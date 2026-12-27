@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +34,10 @@ public class WaystoneVisbilityButton extends Button {
     private final WidgetSprites SHARESTONE_SPRITES = new WidgetSprites(
             id("edit_waystone/visibility/visibility_button_sharestone"),
             id("edit_waystone/visibility/visibility_button_sharestone_highlighted"));
+    private final WidgetSprites BLANK_BUTTON_SPRITES = new WidgetSprites(
+            id("widgets/small_button_blank"),
+            id("widgets/small_button_blank_highlighted"));
+    private static final ResourceLocation COMMUNITY_HUBS_ICON = id("groups/community_hubs");
 
     private final List<WaystoneVisibility> options;
     private final boolean canEdit;
@@ -49,8 +54,14 @@ public class WaystoneVisbilityButton extends Button {
 
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
-        final var sprite = getSprites().get(this.isActive(), this.isHoveredOrFocused());
-        guiGraphics.blitSprite(sprite, getX(), getY(), 20, 20);
+        if (visibility == WaystoneVisibility.PARTY_AND_ALLIES) {
+            final var bgSprite = BLANK_BUTTON_SPRITES.get(this.isActive(), this.isHoveredOrFocused());
+            guiGraphics.blitSprite(bgSprite, getX(), getY(), 20, 20);
+            guiGraphics.blitSprite(COMMUNITY_HUBS_ICON, getX() + 2, getY() + 2, 16, 16);
+        } else {
+            final var sprite = getSprites().get(this.isActive(), this.isHoveredOrFocused());
+            guiGraphics.blitSprite(sprite, getX(), getY(), 20, 20);
+        }
     }
 
     private void updateTooltip() {

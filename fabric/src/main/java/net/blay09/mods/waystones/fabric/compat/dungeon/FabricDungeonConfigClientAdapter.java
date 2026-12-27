@@ -64,7 +64,7 @@ public class FabricDungeonConfigClientAdapter {
                 "If enabled, notifies your DungeonParty chat when you share a waystone with PARTY or PARTY_AND_ALLIES.");
         protectGlobalWaystonesFromClaims = config.addBoolean("protectGlobalWaystonesFromClaims", CATEGORY, true,
                 "If enabled, non-OP players cannot claim chunks containing a GLOBAL (Everyone) waystone.");
-        showClaimInWaystoneList = config.addBoolean("showClaimInWaystoneList", CATEGORY, true,
+        showClaimInWaystoneList = config.addBoolean("showClaimInWaystoneList", CATEGORY, false,
                 "If enabled, shows the DungeonClaims owner name and color in the waystone selection tooltip.");
         showWaystonesInWorldOnMap = config.addBoolean("showWaystonesInWorldOnMap", CATEGORY, false,
                 "If enabled, waystone markers supplied to DungeonMap/DungeonMinimap are also shown as in-world icons.");

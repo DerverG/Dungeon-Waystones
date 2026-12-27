@@ -2,9 +2,11 @@ package net.blay09.mods.waystones.client.gui.widget;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.blay09.mods.waystones.api.Waystone;
+import net.blay09.mods.waystones.api.WaystoneTypes;
+import net.blay09.mods.waystones.api.WaystoneVisibility;
 import net.blay09.mods.waystones.api.requirement.WarpRequirement;
 import net.blay09.mods.waystones.client.requirement.RequirementClientRegistry;
-import net.blay09.mods.waystones.compat.dungeon.DungeonClaimsIntegration;
+import net.blay09.mods.waystones.compat.dungeon.DungeonMapClientIntegration;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,6 +14,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public class WaystoneButton extends AbstractWaystoneButton {
@@ -27,6 +30,20 @@ public class WaystoneButton extends AbstractWaystoneButton {
         } else if (!warpRequirement.canAfford(player) && !player.getAbilities().instabuild) {
             active = false;
         }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 1 && isMouseOver(mouseX, mouseY) && DungeonMapClientIntegration.canOpenMap()) {
+            if (DungeonMapClientIntegration.openMap(
+                    waystone.getDimension(),
+                    waystone.getPos().getX() + 0.5,
+                    waystone.getPos().getZ() + 0.5)) {
+                playDownSound(Minecraft.getInstance().getSoundManager());
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
@@ -75,15 +92,29 @@ public class WaystoneButton extends AbstractWaystoneButton {
             if (hoveringRequirement) {
                 warpRequirement.appendHoverText(player, tooltip);
             }
-            DungeonClaimsIntegration.getClientClaimAt(waystone.getDimension(), waystone.getPos())
-                    .ifPresent(claim -> tooltip.add(Component.translatable(
-                            "tooltip.waystones.claim_owner",
-                            Component.literal(claim.ownerName()).withColor(claim.color()))
-                            .withStyle(ChatFormatting.GRAY)));
+            if (WaystoneTypes.WAYSTONE.equals(waystone.getWaystoneType())) {
+                final var visibility = waystone.getVisibility();
+                tooltip.add(Component.translatable("gui.waystones.waystone_settings.visibility." + visibility.name().toLowerCase(Locale.ROOT))
+                        .withStyle(getVisibilityFormatting(visibility)));
+            }
+            if (DungeonMapClientIntegration.canOpenMap()) {
+                tooltip.add(Component.translatable("tooltip.waystones.right_click_open_map").withStyle(ChatFormatting.DARK_GRAY));
+            }
             if (!tooltip.isEmpty()) {
                 guiGraphics.renderTooltip(font, tooltip, Optional.empty(), mouseX, mouseY + font.lineHeight);
             }
         }
+    }
+
+    private static ChatFormatting getVisibilityFormatting(WaystoneVisibility visibility) {
+        return switch (visibility) {
+            case GLOBAL -> ChatFormatting.GOLD;
+            case PARTY -> ChatFormatting.AQUA;
+            case PARTY_AND_ALLIES -> ChatFormatting.GREEN;
+            case ACTIVATION -> ChatFormatting.LIGHT_PURPLE;
+            case TEAM -> ChatFormatting.RED;
+            default -> ChatFormatting.GRAY;
+        };
     }
 
 }

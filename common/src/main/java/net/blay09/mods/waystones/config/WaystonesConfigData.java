@@ -240,7 +240,7 @@ public class WaystonesConfigData implements BalmConfigData {
 
         @Synced
         @Comment("If enabled, shows the DungeonClaims owner name and color in the waystone selection tooltip.")
-        public boolean showClaimInWaystoneList = true;
+        public boolean showClaimInWaystoneList = false;
 
         @Synced
         @Comment("If enabled, waystone markers supplied to DungeonMap/DungeonMinimap are also shown as in-world icons.")

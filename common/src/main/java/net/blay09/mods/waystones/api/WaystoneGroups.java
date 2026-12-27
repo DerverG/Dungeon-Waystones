@@ -79,7 +79,7 @@ public final class WaystoneGroups {
     public static final WaystoneGroup PARTY_AND_ALLIES = new WaystoneGroupImpl(
             id("party_and_allies"),
             Component.translatable("waystones.groups.party_and_allies"),
-            TEAM_ICON,
+            COMMUNITY_HUBS_ICON,
             GroupColor.GREEN.rgb(),
             true,
             false,
