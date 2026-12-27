@@ -8,7 +8,7 @@ version="${version}"
 displayName="${mod_name}"
 displayURL="${homepage}"
 logoFile="${mod_id}.png"
-credits="BlayTheNinth"
+credits="${credits}"
 authors="BlayTheNinth"
 description='''${description}'''
 [[mixins]]

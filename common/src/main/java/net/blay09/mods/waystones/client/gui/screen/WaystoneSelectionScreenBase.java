@@ -329,6 +329,14 @@ public abstract class WaystoneSelectionScreenBase extends WaystoneContainerScree
     }
 
     @Override
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        super.render(guiGraphics, mouseX, mouseY, partialTicks);
+        if (isLocationHeaderHovered && menu.getWaystoneFrom() != null) {
+            guiGraphics.renderTooltip(font, Component.translatable("gui.waystones.personal_waystone_settings.configure_waystone"), mouseX, mouseY);
+        }
+    }
+
+    @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         Waystone fromWaystone = menu.getWaystoneFrom();
         final int locationHeaderY = headerY + 20;
@@ -362,32 +370,51 @@ public abstract class WaystoneSelectionScreenBase extends WaystoneContainerScree
     private void drawLocationHeader(GuiGraphics guiGraphics, Waystone waystone, int mouseX, int mouseY, int x, int y) {
         Font font = Minecraft.getInstance().font;
 
-        int locationPrefixWidth = font.width(Component.translatable("gui.waystones.waystone_selection.current_location", ""));
-
         var effectiveName = waystone.getEffectiveName().copy();
         if (effectiveName.getString().isEmpty()) {
             effectiveName = Component.translatable("gui.waystones.waystone_selection.unnamed_waystone");
         }
-        int locationWidth = font.width(effectiveName);
-
-        int fullWidth = locationPrefixWidth + locationWidth;
-
-        int startX = leftPos + x - fullWidth / 2 + locationPrefixWidth;
-        int startY = y + topPos;
-        isLocationHeaderHovered = mouseX >= startX && mouseX < startX + locationWidth + 16
-                && mouseY >= startY && mouseY < startY + font.lineHeight;
-
-        if (isLocationHeaderHovered) {
-            effectiveName.withStyle(ChatFormatting.UNDERLINE);
+        final String rawName = effectiveName.getString();
+        final var plainStyledName = effectiveName.copy().withStyle(ChatFormatting.WHITE);
+        var fullText = Component.translatable("gui.waystones.waystone_selection.current_location", plainStyledName)
+                .withStyle(ChatFormatting.YELLOW);
+        final boolean templateMissingPlaceholder = !fullText.getString().contains(rawName);
+        if (templateMissingPlaceholder) {
+            fullText = fullText.copy().append(Component.literal(" ")).append(plainStyledName);
         }
 
-        final var fullText = Component.translatable("gui.waystones.waystone_selection.current_location",
-                effectiveName.withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.YELLOW);
-        guiGraphics.drawString(font, fullText, x - fullWidth / 2, y, 0xFFFFFFFF);
+        final int iconSize = 14;
+        final int iconGap = 4;
+        final int fullWidth = font.width(fullText);
+        final int totalWidth = fullWidth + iconGap + iconSize;
+        final int textX = x - totalWidth / 2;
+        final int iconX = textX + fullWidth + iconGap;
+        final int iconY = y - 3;
+
+        final int screenTextX = leftPos + textX;
+        final int screenIconEndX = leftPos + iconX + iconSize;
+        final int screenY = topPos + y;
+        isLocationHeaderHovered = mouseX >= screenTextX && mouseX <= screenIconEndX
+                && mouseY >= screenY - 2 && mouseY <= screenY + font.lineHeight + 2;
 
         if (isLocationHeaderHovered) {
-            guiGraphics.blitSprite(EDIT_ICON, x + fullWidth / 2, y - 4, 16, 16);
+            final var underlinedName = effectiveName.copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE);
+            fullText = Component.translatable("gui.waystones.waystone_selection.current_location", underlinedName)
+                    .withStyle(ChatFormatting.YELLOW);
+            if (templateMissingPlaceholder) {
+                fullText = fullText.copy().append(Component.literal(" ")).append(underlinedName);
+            }
         }
+
+        guiGraphics.drawString(font, fullText, textX, y, 0xFFFFFFFF);
+
+        if (isLocationHeaderHovered) {
+            guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+        } else {
+            guiGraphics.setColor(0.7f, 0.7f, 0.7f, 0.65f);
+        }
+        guiGraphics.blitSprite(EDIT_ICON, iconX, iconY, iconSize, iconSize);
+        guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
     protected boolean allowReordering() {

@@ -10,9 +10,9 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
-import java.util.Locale;
 
 import static net.blay09.mods.waystones.Waystones.id;
 
@@ -33,6 +33,10 @@ public class WaystoneVisbilityButton extends Button {
     private final WidgetSprites SHARESTONE_SPRITES = new WidgetSprites(
             id("edit_waystone/visibility/visibility_button_sharestone"),
             id("edit_waystone/visibility/visibility_button_sharestone_highlighted"));
+    private final WidgetSprites BLANK_BUTTON_SPRITES = new WidgetSprites(
+            id("widgets/small_button_blank"),
+            id("widgets/small_button_blank_highlighted"));
+    private static final ResourceLocation COMMUNITY_HUBS_ICON = id("groups/community_hubs");
 
     private final List<WaystoneVisibility> options;
     private final boolean canEdit;
@@ -49,24 +53,41 @@ public class WaystoneVisbilityButton extends Button {
 
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
-        final var sprite = getSprites().get(this.isActive(), this.isHoveredOrFocused());
-        guiGraphics.blitSprite(sprite, getX(), getY(), 20, 20);
+        if (visibility == WaystoneVisibility.PARTY_AND_ALLIES) {
+            final var bgSprite = BLANK_BUTTON_SPRITES.get(this.isActive(), this.isHoveredOrFocused());
+            guiGraphics.blitSprite(bgSprite, getX(), getY(), 20, 20);
+            guiGraphics.blitSprite(COMMUNITY_HUBS_ICON, getX() + 2, getY() + 2, 16, 16);
+        } else {
+            final var sprite = getSprites().get(this.isActive(), this.isHoveredOrFocused());
+            guiGraphics.blitSprite(sprite, getX(), getY(), 20, 20);
+        }
     }
 
     private void updateTooltip() {
-        final var tooltip = Component.translatable("gui.waystones.waystone_settings.visibility." + visibility.name().toLowerCase(Locale.ROOT))
-                .withStyle(visibility.isLegacy() ? ChatFormatting.RED : ChatFormatting.YELLOW);
+        // WaystoneEditScreen already renders the visibility label next to this button, so only show actionable warnings/notes.
+        final var lines = new java.util.ArrayList<Component>();
         if (visibility == WaystoneVisibility.GLOBAL && canEdit) {
-            tooltip.append("\n").append(Component.translatable("tooltip.waystones.visibility.global_op_warning").withStyle(ChatFormatting.GOLD));
+            lines.add(Component.translatable("tooltip.waystones.visibility.global_op_warning").withStyle(ChatFormatting.GOLD));
         }
         if (visibility.isLegacy()) {
-            tooltip.append("\n").append(Component.translatable("tooltip.waystones.visibility.legacy_reconfigure").withStyle(ChatFormatting.RED));
+            lines.add(Component.translatable("tooltip.waystones.visibility.legacy_reconfigure").withStyle(ChatFormatting.RED));
         }
         if (visibility.isPartyShared() && !Balm.isModLoaded(Compat.DUNGEON_PARTY) && !DungeonPartyIntegration.isClientAvailable()) {
-            tooltip.append("\n").append(Component.translatable("tooltip.waystones.visibility.party_mod_missing").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.waystones.visibility.party_mod_missing").withStyle(ChatFormatting.GRAY));
         }
         if (!canEdit) {
-            tooltip.append("\n").append(Component.translatable("tooltip.waystones.edit_restricted").withStyle(ChatFormatting.RED));
+            lines.add(Component.translatable("tooltip.waystones.edit_restricted").withStyle(ChatFormatting.RED));
+        }
+        if (lines.isEmpty()) {
+            setTooltip(null);
+            return;
+        }
+        final var tooltip = Component.empty();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                tooltip.append("\n");
+            }
+            tooltip.append(lines.get(i));
         }
         setTooltip(Tooltip.create(tooltip));
     }
