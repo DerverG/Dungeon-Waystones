@@ -46,7 +46,7 @@ public class FabricDungeonConfigClientAdapter {
             }
         };
 
-        final var config = DungeonConfig.external(Waystones.MOD_ID, "Waystones", backend);
+        final var config = DungeonConfig.external(Waystones.MOD_ID, "Dungeon Waystones", backend);
 
         globalWaystoneOpLevel = config.addInt("globalWaystoneOpLevel", CATEGORY, 2, 1, 4,
                 "Minimum OP permission level required to create, edit, or manage GLOBAL (Everyone) waystones.");

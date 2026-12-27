@@ -4,7 +4,7 @@ plugins {
 }
 
 base {
-    archivesName = "${mod_id}-${project.name}-${minecraft_version}"
+    archivesName = "DungeonWaystones-${project.name}-${minecraft_version}"
     version = project.version
 }
 
