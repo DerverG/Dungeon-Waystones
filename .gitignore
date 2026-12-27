@@ -26,3 +26,6 @@ runserver
 logs
 
 common/src/generated/resources/.cache
+
+# local compileOnly compat jars
+libs/*.jar
