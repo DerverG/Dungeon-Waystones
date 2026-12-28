@@ -159,6 +159,8 @@
   "waystones.configuration.client.disableTextGlow": "Deshabilitar brillo de texto",
   "waystones.configuration.compatibility": "Mod Integrations",
   "waystones.configuration.compatibility.displayWaystonesOnJourneyMap": "Mostrar Waystones en JourneyMap",
+  "waystones.configuration.teleports.allowDimensionalTeleport": "Permitir teletransporte interdimensional",
+  "waystones.configuration.teleports.allowDimensionalTeleport.tooltip": "Establece en false para bloquear el teletransporte entre distintas dimensiones.",
   "waystones.configuration.dungeonIntegration": "Ecosistema Dungeon",
   "waystones.configuration.dungeonIntegration.globalWaystoneOpLevel": "Nivel OP para Waystone Global",
   "waystones.configuration.dungeonIntegration.globalWaystoneOpLevel.tooltip": "Nivel mínimo de OP requerido para crear, editar o gestionar waystones GLOBAL (Todos).",

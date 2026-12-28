@@ -104,6 +104,10 @@ public class WaystonesConfigData implements BalmConfigData {
         public boolean enableDurability = true;
 
         @Synced
+        @Comment("Set to false to block teleportation between different dimensions.")
+        public boolean allowDimensionalTeleport = true;
+
+        @Synced
         @ExpectedType(String.class)
         @Comment("List of warp requirements with comma-separated parameters in parentheses. Conditions can be defined as comma-separated list in square brackets. Will be applied in order.")
         public List<String> warpRequirements = DEFAULT_WARP_REQUIREMENTS;

@@ -319,6 +319,8 @@
   "waystones.configuration.teleports.enableCooldowns.tooltip": "Set to false to simply disable all cooldowns. See warpRequirements for more fine-grained control.",
   "waystones.configuration.teleports.enableDurability": "Enable Durability",
   "waystones.configuration.teleports.enableDurability.tooltip": "Set to false to disable durability loss on warp stones.",
+  "waystones.configuration.teleports.allowDimensionalTeleport": "Allow Dimensional Teleport",
+  "waystones.configuration.teleports.allowDimensionalTeleport.tooltip": "Set to false to block teleportation between different dimensions.",
   "waystones.configuration.teleports.enableModifiers": "Enable Modifiers",
   "waystones.configuration.teleports.enableModifiers.tooltip": "Set to true to enable warp modifier items for applying status effects on teleports.",
   "waystones.configuration.teleports.warpRequirements": "Warp Requirements",
