@@ -508,6 +508,9 @@ public class WaystoneTeleportManager {
     }
 
     private static WaystoneTeleportError validateDungeonAccess(WaystoneTeleportContext context, ServerLevel targetLevel) {
+        if (!WaystonesConfig.getActive().teleports.allowDimensionalTeleport && context.isDimensionalTeleport()) {
+            return new WaystoneTeleportError.DimensionalWarpDenied();
+        }
         final var targetWaystone = context.getTargetWaystone();
         if (targetWaystone.getVisibility().isLegacy()) {
             return new WaystoneTeleportError.LegacyWaystoneRequiresReconfiguration();

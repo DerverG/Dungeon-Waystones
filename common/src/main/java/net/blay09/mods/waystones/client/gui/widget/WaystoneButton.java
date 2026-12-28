@@ -7,6 +7,7 @@ import net.blay09.mods.waystones.api.WaystoneTypes;
 import net.blay09.mods.waystones.api.WaystoneVisibility;
 import net.blay09.mods.waystones.api.requirement.WarpRequirement;
 import net.blay09.mods.waystones.client.requirement.RequirementClientRegistry;
+import net.blay09.mods.waystones.config.WaystonesConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -30,6 +31,9 @@ public class WaystoneButton extends AbstractWaystoneButton {
         final var player = Minecraft.getInstance().player;
         this.warpRequirement = warpRequirement;
         if (player == null) {
+            active = false;
+        } else if (!WaystonesConfig.getActive().teleports.allowDimensionalTeleport
+                && !waystone.getDimension().equals(player.level().dimension())) {
             active = false;
         } else if (!warpRequirement.canAfford(player) && !player.getAbilities().instabuild) {
             active = false;

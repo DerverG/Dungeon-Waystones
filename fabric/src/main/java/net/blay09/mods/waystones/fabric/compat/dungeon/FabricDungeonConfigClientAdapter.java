@@ -26,6 +26,7 @@ public class FabricDungeonConfigClientAdapter {
     private final ConfigEntry<Boolean> showClaimInWaystoneList;
     private final ConfigEntry<Boolean> showWaystonesInWorldOnMap;
     private final ConfigEntry<WaystonesConfigData.MapTeleportMode> mapTeleportMode;
+    private final ConfigEntry<Boolean> allowDimensionalTeleport;
 
     public FabricDungeonConfigClientAdapter() {
         final DungeonConfig.Backend backend = new DungeonConfig.Backend() {
@@ -74,6 +75,8 @@ public class FabricDungeonConfigClientAdapter {
                 CATEGORY,
                 WaystonesConfigData.MapTeleportMode.INVENTORY_BUTTON_OR_ITEM,
                 WaystonesConfigData.MapTeleportMode.class));
+        allowDimensionalTeleport = config.addBoolean("allowDimensionalTeleport", CATEGORY, true,
+                "Set to false to block teleportation between different dimensions.");
 
         syncFromBalm();
 
@@ -97,6 +100,7 @@ public class FabricDungeonConfigClientAdapter {
         showClaimInWaystoneList.setLocalValueQuietly(integration.showClaimInWaystoneList);
         showWaystonesInWorldOnMap.setLocalValueQuietly(integration.showWaystonesInWorldOnMap);
         mapTeleportMode.setLocalValueQuietly(integration.mapTeleportMode);
+        allowDimensionalTeleport.setLocalValueQuietly(WaystonesConfig.getActive().teleports.allowDimensionalTeleport);
     }
 
     private void saveToBalm() {
@@ -113,6 +117,7 @@ public class FabricDungeonConfigClientAdapter {
             integration.showClaimInWaystoneList = showClaimInWaystoneList.getLocalValue();
             integration.showWaystonesInWorldOnMap = showWaystonesInWorldOnMap.getLocalValue();
             integration.mapTeleportMode = mapTeleportMode.getLocalValue();
+            data.teleports.allowDimensionalTeleport = allowDimensionalTeleport.getLocalValue();
         });
         Balm.getConfig().saveBackingConfig(WaystonesConfigData.class);
     }
