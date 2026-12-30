@@ -67,7 +67,33 @@ public final class DungeonClaimsIntegration {
         }
     }
 
+    public static boolean isNaturalWaystoneProtected(ServerPlayer player, Level level, BlockPos pos, Waystone waystone) {
+        if (!WaystonesConfig.getActive().worldGen.preventBreakingNaturalWaystones) {
+            return false;
+        }
+        if (player.getAbilities().instabuild || player.hasPermissions(2)) {
+            return false;
+        }
+        if (waystone.wasGenerated()) {
+            return true;
+        }
+        if (!waystone.isValid()) {
+            final var state = level.getBlockState(pos);
+            if (state.hasProperty(WaystoneBlockBase.ORIGIN)) {
+                final var origin = state.getValue(WaystoneBlockBase.ORIGIN);
+                return origin == WaystoneOrigin.VILLAGE
+                        || origin == WaystoneOrigin.WILDERNESS
+                        || origin == WaystoneOrigin.DUNGEON;
+            }
+        }
+        return false;
+    }
+
     public static boolean canBreakWaystone(ServerPlayer player, Level level, BlockPos pos, Waystone waystone) {
+        if (isNaturalWaystoneProtected(player, level, pos, waystone)) {
+            return false;
+        }
+
         if (waystone.getVisibility() == WaystoneVisibility.GLOBAL && !WaystonePermissionManager.mayManageGlobalWaystones(player)) {
             return false;
         }

@@ -40,6 +40,11 @@ public class ModEventHandlers {
         final var waystone = event.getBlockEntity() instanceof WaystoneBlockEntityBase be && be.getWaystone().isValid()
                 ? be.getWaystone()
                 : WaystoneManagerImpl.get(serverPlayer.server).getWaystoneAt(event.getLevel(), event.getPos()).orElse(InvalidWaystone.INSTANCE);
+        if (DungeonClaimsIntegration.isNaturalWaystoneProtected(serverPlayer, event.getLevel(), event.getPos(), waystone)) {
+            event.setCanceled(true);
+            serverPlayer.displayClientMessage(Component.translatable("chat.waystones.cannot_break_natural_waystone").withStyle(ChatFormatting.RED), true);
+            return;
+        }
         if (!DungeonClaimsIntegration.canBreakWaystone(serverPlayer, event.getLevel(), event.getPos(), waystone)) {
             event.setCanceled(true);
             serverPlayer.displayClientMessage(Component.translatable("chat.waystones.cannot_break_waystone").withStyle(ChatFormatting.RED), true);

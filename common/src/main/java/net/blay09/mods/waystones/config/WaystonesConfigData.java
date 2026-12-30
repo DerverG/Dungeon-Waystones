@@ -177,6 +177,10 @@ public class WaystonesConfigData implements BalmConfigData {
 
         @Comment("Set to REGULAR to have waystones spawn in some villages. Set to FREQUENT to have waystones spawn in most villages. Set to DISABLED to disable waystone generation in villages. Waystones will only spawn in vanilla or supported villages.")
         public VillageWaystoneGeneration spawnInVillages = VillageWaystoneGeneration.REGULAR;
+
+        @Synced
+        @Comment("Set to true to prevent non-OP players (permission level < 2, non-creative) from breaking or picking up naturally generated waystones (village, wilderness, or dungeon).")
+        public boolean preventBreakingNaturalWaystones = false;
     }
 
     public static class Compatibility {

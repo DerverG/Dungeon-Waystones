@@ -14,6 +14,7 @@ import java.util.List;
 public class FabricDungeonConfigClientAdapter {
 
     private static final String CATEGORY = "dungeon_integration";
+    private static final String WORLD_GEN_CATEGORY = "world_gen";
 
     private final ConfigEntry<Integer> globalWaystoneOpLevel;
     private final ConfigEntry<Boolean> enableDungeonParty;
@@ -27,6 +28,7 @@ public class FabricDungeonConfigClientAdapter {
     private final ConfigEntry<Boolean> showWaystonesInWorldOnMap;
     private final ConfigEntry<WaystonesConfigData.MapTeleportMode> mapTeleportMode;
     private final ConfigEntry<Boolean> allowDimensionalTeleport;
+    private final ConfigEntry<Boolean> preventBreakingNaturalWaystones;
 
     public FabricDungeonConfigClientAdapter() {
         final DungeonConfig.Backend backend = new DungeonConfig.Backend() {
@@ -77,6 +79,11 @@ public class FabricDungeonConfigClientAdapter {
                 WaystonesConfigData.MapTeleportMode.class));
         allowDimensionalTeleport = config.addBoolean("allowDimensionalTeleport", CATEGORY, true,
                 "Set to false to block teleportation between different dimensions.");
+        preventBreakingNaturalWaystones = config.addBoolean("preventBreakingNaturalWaystones", WORLD_GEN_CATEGORY, false,
+                "Set to true to prevent non-OP players (permission level < 2, non-creative) from breaking or picking up naturally generated waystones (village, wilderness, or dungeon).")
+                .withLabel("Prevent Breaking Natural Waystones")
+                .withSection("Natural Waystones")
+                .synced();
 
         syncFromBalm();
 
@@ -101,6 +108,7 @@ public class FabricDungeonConfigClientAdapter {
         showWaystonesInWorldOnMap.setLocalValueQuietly(integration.showWaystonesInWorldOnMap);
         mapTeleportMode.setLocalValueQuietly(integration.mapTeleportMode);
         allowDimensionalTeleport.setLocalValueQuietly(WaystonesConfig.getActive().teleports.allowDimensionalTeleport);
+        preventBreakingNaturalWaystones.setLocalValueQuietly(WaystonesConfig.getActive().worldGen.preventBreakingNaturalWaystones);
     }
 
     private void saveToBalm() {
@@ -118,6 +126,7 @@ public class FabricDungeonConfigClientAdapter {
             integration.showWaystonesInWorldOnMap = showWaystonesInWorldOnMap.getLocalValue();
             integration.mapTeleportMode = mapTeleportMode.getLocalValue();
             data.teleports.allowDimensionalTeleport = allowDimensionalTeleport.getLocalValue();
+            data.worldGen.preventBreakingNaturalWaystones = preventBreakingNaturalWaystones.getLocalValue();
         });
         Balm.getConfig().saveBackingConfig(WaystonesConfigData.class);
     }
