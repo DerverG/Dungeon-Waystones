@@ -9,6 +9,7 @@
     "JigsawPlacementPlacerMixin",
     "ServerChunkCacheInvoker",
     "ServerEntityMixin",
+    "ServerGamePacketListenerImplMixin",
     "ServerScoreboardMixin",
     "SinglePoolElementMixin",
     "StructureTemplatePoolAccessor"

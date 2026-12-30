@@ -24,6 +24,8 @@ public class FabricDungeonConfigClientAdapter {
     private final ConfigEntry<Boolean> enableDungeonConfigBridge;
     private final ConfigEntry<Boolean> notifyPartyOnShare;
     private final ConfigEntry<Boolean> protectGlobalWaystonesFromClaims;
+    private final ConfigEntry<Boolean> allowUsingWaystonesInClaims;
+    private final ConfigEntry<Boolean> allowUsingWaystonesInSpawnProtection;
     private final ConfigEntry<Boolean> showClaimInWaystoneList;
     private final ConfigEntry<Boolean> showWaystonesInWorldOnMap;
     private final ConfigEntry<WaystonesConfigData.MapTeleportMode> mapTeleportMode;
@@ -67,6 +69,14 @@ public class FabricDungeonConfigClientAdapter {
                 "If enabled, notifies your DungeonParty chat when you share a waystone with PARTY or PARTY_AND_ALLIES.");
         protectGlobalWaystonesFromClaims = config.addBoolean("protectGlobalWaystonesFromClaims", CATEGORY, true,
                 "If enabled, non-OP players cannot claim chunks containing a GLOBAL (Everyone) waystone.");
+        allowUsingWaystonesInClaims = config.addBoolean("allowUsingWaystonesInClaims", CATEGORY, true,
+                "If enabled, players can still activate and use waystones inside DungeonClaims even without claim interaction permission.")
+                .withLabel("Allow Using Waystones in Claims")
+                .synced();
+        allowUsingWaystonesInSpawnProtection = config.addBoolean("allowUsingWaystonesInSpawnProtection", CATEGORY, true,
+                "If enabled, players can still activate and use waystones inside vanilla Spawn Protection.")
+                .withLabel("Allow Using Waystones in Spawn Protection")
+                .synced();
         showClaimInWaystoneList = config.addBoolean("showClaimInWaystoneList", CATEGORY, false,
                 "If enabled, shows the DungeonClaims owner name and color in the waystone selection tooltip.");
         showWaystonesInWorldOnMap = config.addBoolean("showWaystonesInWorldOnMap", CATEGORY, false,
@@ -104,6 +114,8 @@ public class FabricDungeonConfigClientAdapter {
         enableDungeonConfigBridge.setLocalValueQuietly(integration.enableDungeonConfigBridge);
         notifyPartyOnShare.setLocalValueQuietly(integration.notifyPartyOnShare);
         protectGlobalWaystonesFromClaims.setLocalValueQuietly(integration.protectGlobalWaystonesFromClaims);
+        allowUsingWaystonesInClaims.setLocalValueQuietly(integration.allowUsingWaystonesInClaims);
+        allowUsingWaystonesInSpawnProtection.setLocalValueQuietly(integration.allowUsingWaystonesInSpawnProtection);
         showClaimInWaystoneList.setLocalValueQuietly(integration.showClaimInWaystoneList);
         showWaystonesInWorldOnMap.setLocalValueQuietly(integration.showWaystonesInWorldOnMap);
         mapTeleportMode.setLocalValueQuietly(integration.mapTeleportMode);
@@ -122,6 +134,8 @@ public class FabricDungeonConfigClientAdapter {
             integration.enableDungeonConfigBridge = enableDungeonConfigBridge.getLocalValue();
             integration.notifyPartyOnShare = notifyPartyOnShare.getLocalValue();
             integration.protectGlobalWaystonesFromClaims = protectGlobalWaystonesFromClaims.getLocalValue();
+            integration.allowUsingWaystonesInClaims = allowUsingWaystonesInClaims.getLocalValue();
+            integration.allowUsingWaystonesInSpawnProtection = allowUsingWaystonesInSpawnProtection.getLocalValue();
             integration.showClaimInWaystoneList = showClaimInWaystoneList.getLocalValue();
             integration.showWaystonesInWorldOnMap = showWaystonesInWorldOnMap.getLocalValue();
             integration.mapTeleportMode = mapTeleportMode.getLocalValue();

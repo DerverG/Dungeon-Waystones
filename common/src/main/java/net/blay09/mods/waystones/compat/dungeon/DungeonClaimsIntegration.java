@@ -118,6 +118,9 @@ public final class DungeonClaimsIntegration {
     }
 
     public static boolean canInteractWithWaystone(ServerPlayer player, Level level, BlockPos pos, Waystone waystone) {
+        if (WaystonesConfig.getActive().dungeonIntegration.allowUsingWaystonesInClaims) {
+            return true;
+        }
         if (waystone.getVisibility() == WaystoneVisibility.GLOBAL) {
             return true;
         }
@@ -193,6 +196,9 @@ public final class DungeonClaimsIntegration {
             return null;
         }
         final var waystoneOpt = WaystoneManagerImpl.get(level.getServer()).getWaystoneAt(level, pos);
+        if (isInteractAction && WaystonesConfig.getActive().dungeonIntegration.allowUsingWaystonesInClaims) {
+            return Boolean.TRUE;
+        }
         if (waystoneOpt.isPresent() && waystoneOpt.get().getVisibility() == WaystoneVisibility.GLOBAL) {
             if (isContainerAction || isInteractAction) {
                 return Boolean.TRUE;

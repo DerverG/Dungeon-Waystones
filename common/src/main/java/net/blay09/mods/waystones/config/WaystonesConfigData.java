@@ -247,6 +247,14 @@ public class WaystonesConfigData implements BalmConfigData {
         public boolean protectGlobalWaystonesFromClaims = true;
 
         @Synced
+        @Comment("If enabled, players can still activate and use waystones inside DungeonClaims even without claim interaction permission.")
+        public boolean allowUsingWaystonesInClaims = true;
+
+        @Synced
+        @Comment("If enabled, players can still activate and use waystones inside vanilla Spawn Protection.")
+        public boolean allowUsingWaystonesInSpawnProtection = true;
+
+        @Synced
         @Comment("If enabled, shows the DungeonClaims owner name and color in the waystone selection tooltip.")
         public boolean showClaimInWaystoneList = false;
 
